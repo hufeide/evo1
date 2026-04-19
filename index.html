@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEPA V2 - 项目评估系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+                'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: #667eea;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-card {
+            background: #f0f4ff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #d0d9f0;
+        }
+
+        .result-title {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .score-item:last-child {
+            border-bottom: none;
+        }
+
+        .score-label {
+            color: #555;
+        }
+
+        .score-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GEPA V2</h1>
+        <p class="subtitle">项目评估系统 - 前端演示页面</p>
+
+        <div class="card">
+            <div class="card-title">输入项目信息</div>
+            <div class="form-group">
+                <label for="projectName">项目名称</label>
+                <input type="text" id="projectName" placeholder="输入项目名称"
+                    style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;">
+            </div>
+            <div class="form-group">
+                <label for="projectDesc">项目描述</label>
+                <textarea id="projectDesc" placeholder="输入项目描述..."></textarea>
+            </div>
+            <button class="btn" onclick="evaluateProject()">评估项目</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在评估...</p>
+        </div>
+
+        <div class="result" id="result">
+            <div class="result-card">
+                <div class="result-title">评估结果</div>
+                <div class="score-item">
+                    <span class="score-label">完整性</span>
+                    <span class="score-value" id="scoreCompleteness">-</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">正确性</span>
+                    <span class="score-value" id="scoreCorrectness">-</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">性能</span>
+                    <span class="score-value" id="scorePerformance">-</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">代码质量</span>
+                    <span class="score-value" id="scoreQuality">-</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">综合评分</span>
+                    <span class="score-value" id="scoreTotal">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function evaluateProject() {
+            const projectName = document.getElementById('projectName').value;
+            const projectDesc = document.getElementById('projectDesc').value;
+
+            if (!projectName.trim()) {
+                alert('请输入项目名称');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('result').classList.remove('show');
+
+            // Simulate evaluation (since this is a frontend demo)
+            setTimeout(() => {
+                // Generate random scores for demo
+                const scores = {
+                    completeness: Math.floor(Math.random() * 30) + 70,
+                    correctness: Math.floor(Math.random() * 30) + 70,
+                    performance: Math.floor(Math.random() * 30) + 70,
+                    quality: Math.floor(Math.random() * 30) + 70
+                };
+
+                const total = Math.round(
+                    (scores.completeness + scores.correctness + scores.performance + scores.quality) / 4
+                );
+
+                // Update UI
+                document.getElementById('scoreCompleteness').textContent = scores.completeness + '/100';
+                document.getElementById('scoreCorrectness').textContent = scores.correctness + '/100';
+                document.getElementById('scorePerformance').textContent = scores.performance + '/100';
+                document.getElementById('scoreQuality').textContent = scores.quality + '/100';
+                document.getElementById('scoreTotal').textContent = total + '/100';
+
+                // Hide loading and show result
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('result').classList.add('show');
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
